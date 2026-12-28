@@ -2,19 +2,22 @@ title: WG-Easy
 configuration:
   wg_host:
     name: Public host
-    description: Domain name or public IP that WG clients use to reach your server. Example "vpn.example.com" or "203.0.113.10".
+    description: First setup only. Domain name or public IP that WG clients use to reach your server. Example "vpn.example.com" or "203.0.113.10".
   username:
     name: Admin username
-    description: Username for the WG-Easy web UI. Default is "admin".
+    description: First setup only. Username for the WG-Easy web UI. Default is "admin".
   password:
     name: Admin password
-    description: Password for the WG-Easy web UI. Leave empty to use the setup wizard on first start.
+    description: First setup only. At least 12 characters. Leave blank for the wizard. Clear this field after setup.
   wg_port:
     name: WireGuard UDP port
-    description: UDP port for the WireGuard interface (forward this on your router). Default is 51820.
+    description: First setup only. Public UDP port. Forward to the Home Assistant port on your router (default 51820).
   allowed_ips:
     name: Allowed IPs (client routes)
-    description: Comma-separated CIDRs pushed to clients. Use "0.0.0.0/0, ::/0" for full-tunnel, or e.g. "192.168.1.0/24" for split-tunnel.
+    description: First setup only. Comma-separated CIDRs pushed to clients. Use "0.0.0.0/0, ::/0" for full-tunnel, or e.g. "192.168.1.0/24" for split-tunnel.
   default_dns:
     name: Default DNS servers
-    description: Comma-separated DNS servers to include in client configs. Example "1.1.1.1, 1.0.0.1".
+    description: First setup only. Comma-separated DNS servers to include in client configs. Example "1.1.1.1, 1.0.0.1".
+  allow_http:
+    name: Allow HTTP login
+    description: Only for Home Assistant without HTTPS on a trusted network. Credentials can be intercepted.

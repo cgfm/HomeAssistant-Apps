@@ -2,19 +2,22 @@ title: WG-Easy
 configuration:
   wg_host:
     name: Öffentlicher Host
-    description: Domainname oder öffentliche IP, über die WG‑Clients Ihren Server erreichen. Beispiel "vpn.example.com" oder "203.0.113.10".
+    description: Nur bei der Ersteinrichtung. Domainname oder öffentliche IP, über die WG‑Clients Ihren Server erreichen. Beispiel "vpn.example.com" oder "203.0.113.10".
   username:
     name: Admin‑Benutzername
-    description: Benutzername für die WG‑Easy Weboberfläche. Standard ist "admin".
+    description: Nur bei der Ersteinrichtung. Benutzername für die WG‑Easy Weboberfläche. Standard ist "admin".
   password:
     name: Admin‑Passwort
-    description: Passwort für die WG‑Easy Weboberfläche. Leer lassen, um den Einrichtungsassistenten beim ersten Start zu verwenden.
+    description: Nur bei der Ersteinrichtung. Mindestens 12 Zeichen. Leer lassen für den Assistenten. Nach der Einrichtung hier entfernen.
   wg_port:
     name: WireGuard‑UDP‑Port
-    description: UDP‑Port für das WireGuard‑Interface (am Router weiterleiten). Standard ist 51820.
+    description: Nur bei der Ersteinrichtung. Öffentlicher UDP-Port. Am Router auf den Home-Assistant-Port weiterleiten (Standard 51820).
   allowed_ips:
     name: Erlaubte IPs (Client‑Routen)
-    description: Kommagetrennte CIDRs, die an Clients gepusht werden. "0.0.0.0/0, ::/0" für Volltunnel, oder z. B. "192.168.1.0/24" für Split‑Tunnel.
+    description: Nur bei der Ersteinrichtung. Kommagetrennte CIDRs, die an Clients gepusht werden. "0.0.0.0/0, ::/0" für Volltunnel, oder z. B. "192.168.1.0/24" für Split‑Tunnel.
   default_dns:
     name: Standard‑DNS‑Server
-    description: Kommagetrennte DNS‑Server, die in die Client‑Konfiguration aufgenommen werden. Beispiel "1.1.1.1, 1.0.0.1".
+    description: Nur bei der Ersteinrichtung. Kommagetrennte DNS‑Server, die in die Client‑Konfiguration aufgenommen werden. Beispiel "1.1.1.1, 1.0.0.1".
+  allow_http:
+    name: HTTP-Anmeldung erlauben
+    description: Nur für Home Assistant ohne HTTPS in einem vertrauenswürdigen Netz. Anmeldedaten können mitgelesen werden.

@@ -2,19 +2,22 @@ title: WG-Easy
 configuration:
   wg_host:
     name: Hôte public
-    description: Nom de domaine ou IP publique utilisée par les clients pour atteindre votre serveur. Exemple "vpn.example.com" ou "203.0.113.10".
+    description: Configuration initiale uniquement. Nom de domaine ou IP publique utilisée par les clients pour atteindre votre serveur. Exemple "vpn.example.com" ou "203.0.113.10".
   username:
     name: Nom d'utilisateur admin
-    description: Nom d'utilisateur pour l'interface web WG‑Easy. Par défaut "admin".
+    description: Configuration initiale uniquement. Nom d'utilisateur pour l'interface web WG‑Easy. Par défaut "admin".
   password:
     name: Mot de passe admin
-    description: Mot de passe pour l'interface web WG‑Easy. Laisser vide pour utiliser l'assistant de configuration au premier démarrage.
+    description: Configuration initiale uniquement. Au moins 12 caractères. Laisser vide pour utiliser l’assistant. Effacer ce champ après la configuration.
   wg_port:
     name: Port UDP WireGuard
-    description: Port UDP de l'interface WireGuard (à transférer/ouvrir sur votre routeur). Valeur par défaut 51820.
+    description: Configuration initiale uniquement. Port UDP public. Rediriger vers le port de Home Assistant (51820 par défaut).
   allowed_ips:
     name: IP autorisées (routes client)
-    description: CIDR séparés par des virgules poussés aux clients. Utiliser "0.0.0.0/0, ::/0" pour un tunnel complet, ou p. ex. "192.168.1.0/24" pour un split‑tunnel.
+    description: Configuration initiale uniquement. CIDR séparés par des virgules poussés aux clients. Utiliser "0.0.0.0/0, ::/0" pour un tunnel complet, ou p. ex. "192.168.1.0/24" pour un split‑tunnel.
   default_dns:
     name: Serveurs DNS par défaut
-    description: Serveurs DNS séparés par des virgules à inclure dans les configurations client. Exemple "1.1.1.1, 1.0.0.1".
+    description: Configuration initiale uniquement. Serveurs DNS séparés par des virgules à inclure dans les configurations client. Exemple "1.1.1.1, 1.0.0.1".
+  allow_http:
+    name: Autoriser la connexion HTTP
+    description: Uniquement pour Home Assistant sans HTTPS sur un réseau de confiance. Les identifiants peuvent être interceptés.

@@ -1,21 +1,12 @@
-FROM ghcr.io/wg-easy/wg-easy:15
+FROM ghcr.io/wg-easy/wg-easy:15.5.0@sha256:071f79a639e9361123a5e57733107320207b844ddbbd92dfa6962f541fe8aac8
 
-# Add tools required by the HA wrapper and switch firewall backend to nftables
-RUN apk add --no-cache jq bash iproute2 curl && \
-    update-alternatives \
-      --install /usr/sbin/iptables iptables /usr/sbin/iptables-nft 20 \
-      --slave /usr/sbin/iptables-restore iptables-restore /usr/sbin/iptables-nft-restore \
-      --slave /usr/sbin/iptables-save iptables-save /usr/sbin/iptables-nft-save && \
-    update-alternatives \
-      --install /usr/sbin/ip6tables ip6tables /usr/sbin/ip6tables-nft 20 \
-      --slave /usr/sbin/ip6tables-restore ip6tables-restore /usr/sbin/ip6tables-nft-restore \
-      --slave /usr/sbin/ip6tables-save ip6tables-save /usr/sbin/ip6tables-nft-save && \
-    update-alternatives --set iptables /usr/sbin/iptables-nft && \
-    update-alternatives --set ip6tables /usr/sbin/ip6tables-nft && \
-    iptables --version && \
-    ip6tables --version
+RUN apk add --no-cache bash iproute2 nginx \
+    && test -f /app/server/index.mjs \
+    && rmdir /etc/wireguard \
+    && ln -s /data/wireguard /etc/wireguard
 
-COPY rootfs/run.sh /run.sh
-RUN chmod +x /run.sh
-
-CMD [ "/run.sh" ]
+COPY rootfs/ /
+RUN chmod +x /run.sh && nginx -t
+WORKDIR /app
+ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+CMD ["/run.sh"]

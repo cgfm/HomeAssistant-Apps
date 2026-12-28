@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- Pin wg-easy 15.5.0 by digest for amd64 and aarch64.
+- Use an isolated container network, NET_ADMIN and nftables with a legacy fallback.
+- Publish UDP only. Access the web UI through Home Assistant Ingress.
+- Validate first-run options, mask the password and preserve existing v15 settings.
+- Add container tests for login, persistence, setup and WireGuard traffic.
+
+Before updating, back up the app and check the UDP forwarding and HTTPS settings in DOCS.md.
+
 ## 0.2.4
 
 - Fixed nftables backend registration for Home Assistant OS.
