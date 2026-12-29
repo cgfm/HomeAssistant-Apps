@@ -32,13 +32,42 @@ process.env.INSECURE = String(options.allow_http === true);
 const path = '/data/wireguard/wg-easy.db';
 let port = 51820;
 let setup = true;
-// Read only. The persisted settings take precedence after setup, even when
-// the initial password has been cleared from Home Assistant.
+function validatePort(value) {
+  if (!Number.isInteger(value) || value < 1 || value > 65535) fail('Invalid wg_port');
+}
+
+if (options.wg_port !== undefined) validatePort(options.wg_port);
+
+// wg-easy 15.5 stores the listener and advertised endpoint separately.
+// Synchronize both before the server starts, without rerunning initial setup.
 if (existsSync(path)) {
-  const db = new DatabaseSync(path, { readOnly: true });
-  setup = db.prepare('SELECT setup_step FROM general_table').get().setup_step === 1;
-  port = db.prepare("SELECT port FROM interfaces_table WHERE name = 'wg0'").get().port;
-  db.close();
+  const db = new DatabaseSync(path);
+  try {
+    const { setup_step } = db.prepare('SELECT setup_step FROM general_table').get();
+    setup = setup_step === 1;
+    const current = db.prepare(`
+      SELECT i.port AS listener, u.port AS endpoint
+      FROM interfaces_table i JOIN user_configs_table u ON u.id = i.name
+      WHERE i.name = 'wg0'
+    `).get();
+    port = current.listener;
+    if (setup_step === 0 && options.wg_port !== undefined &&
+        (port !== options.wg_port || current.endpoint !== options.wg_port)) {
+      port = options.wg_port;
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        db.prepare("UPDATE interfaces_table SET port = ? WHERE name = 'wg0'").run(port);
+        db.prepare("UPDATE user_configs_table SET port = ? WHERE id = 'wg0'").run(port);
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+      console.log('[WG-Easy] Updated listener and client endpoint to UDP', port);
+    }
+  } finally {
+    db.close();
+  }
 }
 
 if (setup) {
@@ -63,7 +92,7 @@ if (setup) {
 
 // Supervisor publishes a fixed container port. The router can forward a
 // different public port to 51820, while wg-easy advertises that public port.
-if (!Number.isInteger(port) || port < 1 || port > 65535) fail('Invalid wg_port');
+validatePort(port);
 if (port !== 51820) {
   for (const tool of ['iptables', 'ip6tables']) {
     execFileSync(tool, ['-t', 'nat', '-A', 'PREROUTING', '-i', 'eth0',

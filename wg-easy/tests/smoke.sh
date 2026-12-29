@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-image=codex-wg-easy:0.3.0
+image=codex-wg-easy:0.3.1
 name="wg-test-$$"
 docker build -q -t "$image" .
 docker network create --internal "$name" >/dev/null
@@ -15,15 +15,17 @@ docker run -d --name "$name" --network "$name" --cap-add NET_ADMIN \
     "$image" bash -ec 'mkdir -p /data; if ! test -f /data/options.json; then echo "$1" >/data/options.json; fi; exec /run.sh' _ "$options" >/dev/null
 ready() {
     for attempt in {1..40}; do
-        if docker exec "$name" wg show wg0 listen-port 2>/dev/null | grep -qx 52525; then return; fi
+        if docker exec "$name" wg show wg0 listen-port 2>/dev/null | grep -qx "$1"; then return; fi
         sleep 0.25
     done
-    docker logs "$name"
+    docker exec "$name" wg show wg0 listen-port || true
+    echo "Expected port $1" >&2
     exit 1
 }
-ready
-docker exec "$name" ip addr add 172.30.32.2/32 dev lo
-docker exec -i "$name" node --input-type=module <<'JS'
+ready 52525
+check_profile() {
+    docker exec "$name" ip addr replace 172.30.32.2/32 dev lo
+    docker exec -i -e CREATE_CLIENT="${2:-}" -e EXPECTED_PORT="$1" "$name" node --input-type=module <<'JS'
 import assert from 'node:assert/strict';
 import http from 'node:http';
 const prefix = '/api/hassio_ingress/test123';
@@ -49,16 +51,28 @@ assert.ok((await request('/login')).body.includes(prefix + '/_nuxt/'));
 const login = await request('/api/auth/password', {username:'admin',password:'Test-Password-123',remember:false});
 assert.equal(login.status, 200);
 cookie = login.headers['set-cookie'].map(s=>s.split(';')[0]).join('; ');
-assert.equal((await request('/api/client', {name:'test',expiresAt:null})).status,200);
+if (process.env.CREATE_CLIENT) {
+  assert.equal((await request('/api/client', {name:'test',expiresAt:null})).status,200);
+}
 const config = await request('/api/client/1/configuration');
 assert.equal(config.status,200);
-assert.ok(config.body.includes('vpn.example.org:52525'));
+assert.ok(config.body.includes('vpn.example.org:' + process.env.EXPECTED_PORT));
 console.log('Ingress ACL, login, client and endpoint OK');
 JS
+}
+check_profile 52525 create
 key=$(docker exec "$name" wg show wg0 public-key)
-docker exec "$name" sh -c 'echo "{}" >/data/options.json'
-docker restart "$name" >/dev/null
-ready
+change_port() {
+    docker exec "$name" sh -ec 'echo "$1" >/data/options.json' _ "$1"
+    docker restart "$name" >/dev/null
+    ready "$2"
+    check_profile "$2"
+    echo "Listener and client endpoint verified on UDP $2"
+}
+change_port '{"wg_port":53456,"allow_http":true}' 53456
+change_port '{"allow_http":true}' 53456
+change_port '{"wg_port":51820,"allow_http":true}' 51820
+change_port '{"wg_port":53456,"allow_http":true}' 53456
 test "$(docker exec "$name" wg show wg0 public-key)" = "$key"
 test -n "$(docker exec "$name" wg show wg0 peers)"
 echo 'Restart, key and client persistence OK'

@@ -1,9 +1,9 @@
-# WG-Easy 0.3.0
+# WG-Easy 0.3.1
 
 ## Einrichten
 
 1. Vor dem Update ein Home-Assistant-Backup der App anlegen. Die App verwendet weiterhin
-   `/data/wireguard`. Eine bestehende v15-Datenbank bleibt maßgeblich. Eine alte
+   `/data/wireguard`. Vor dem Update prüfen, ob `wg_port` dem gewünschten öffentlichen Port entspricht. Eine alte
    v14-Konfiguration im JSON-Format wird nicht automatisch importiert.
 2. Home Assistant möglichst über HTTPS öffnen. Bei reinem HTTP im vertrauenswürdigen
    LAN ist `allow_http` erforderlich. Dann können Anmeldedaten mitgelesen werden.
@@ -21,11 +21,18 @@
 
 ## Änderungen und Betrieb
 
-- Beim Assistenten Host und Port dort angeben. Die automatische Einrichtung verwendet
-  die App-Optionen einmalig. DNS und Client-Routen werden bei der Ersteinrichtung
-  vorbelegt. Spätere Änderungen in WG-Easy vornehmen. Bei einem geänderten
-  WireGuard-Lauschport die App neu starten und die Routerweiterleitung prüfen.
-  Bestehende Clientprofile bei Bedarf neu exportieren.
+- **Port ändern** — In der App-Konfiguration `wg_port` setzen, speichern und die App
+  neu starten. Dieser Wert hat ab 0.3.1 Vorrang vor den beiden Portangaben in WG-Easy,
+  auch wenn dort vorher ein eigener Port eingestellt war. Beim Einrichtungsassistenten
+  denselben Wert angeben und nach Abschluss neu starten.
+- **Netzwerk** — Der Host-Port unter „Netzwerk“ legt separat fest, wo Home Assistant
+  Pakete annimmt. Eine Änderung dort allein ändert den Endpunkt im Clientprofil nicht.
+  Der Container empfängt immer auf 51820/UDP und leitet intern zum Lauschport weiter.
+- **Endgeräte** — Nach einem Portwechsel die Routerweiterleitung anpassen und bei
+  vorhandenen Clients den Port bei `Endpoint` ändern oder das Profil erneut importieren.
+  Die Schlüssel bleiben erhalten.
+- Host, Zugangsdaten, DNS und Client-Routen werden nur bei der Ersteinrichtung aus
+  den App-Optionen übernommen. Spätere Änderungen in WG-Easy vornehmen.
 - Die Oberfläche ist ausschließlich über Home Assistant Ingress erreichbar.
   Alte Freigaben für TCP 51821 entfernen. Die WG-Easy-Anmeldung bleibt erforderlich.
 - Das Container-Netz verwendet `eth0` unabhängig vom Namen der Netzwerkkarte des Hosts.

@@ -11,7 +11,7 @@ configuration:
     description: Solo para la configuración inicial. Mínimo 12 caracteres. Dejar en blanco para usar el asistente. Borrar este campo tras la configuración.
   wg_port:
     name: Puerto UDP de WireGuard
-    description: Solo para la configuración inicial. Puerto UDP público. Redirigir al puerto de Home Assistant (51820 por defecto).
+    description: Se aplica al puerto de escucha y a los perfiles de cliente en cada reinicio. Redirigir al puerto de red de Home Assistant (51820 por defecto).
   allowed_ips:
     name: IPs permitidas (rutas del cliente)
     description: Solo para la configuración inicial. CIDR separados por comas enviados a los clientes. Use "0.0.0.0/0, ::/0" para túnel completo, o p. ej. "192.168.1.0/24" para túnel dividido.

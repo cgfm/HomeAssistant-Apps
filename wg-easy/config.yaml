@@ -1,6 +1,6 @@
 name: WG-Easy
 slug: wg_easy
-version: "0.3.0"
+version: "0.3.1"
 description: WireGuard VPN manager with a web UI through Home Assistant Ingress
 url: https://github.com/cgfm/HomeAssistant-Apps/tree/master/wg-easy
 arch:

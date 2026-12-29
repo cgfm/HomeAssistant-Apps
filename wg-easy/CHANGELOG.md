@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Apply the Home Assistant `wg_port` option on restart to both the WireGuard listener and exported client endpoints.
+- Check this option before upgrading. It overrides ports previously set in WG-Easy. Update router forwarding and existing client profiles if the public port changes.
+- Test port changes, returning to 51820 and tunnel connectivity with existing keys.
+
 ## 0.3.0
 
 - Pin wg-easy 15.5.0 by digest for amd64 and aarch64.

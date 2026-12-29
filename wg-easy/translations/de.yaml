@@ -11,7 +11,7 @@ configuration:
     description: Nur bei der Ersteinrichtung. Mindestens 12 Zeichen. Leer lassen für den Assistenten. Nach der Einrichtung hier entfernen.
   wg_port:
     name: WireGuard‑UDP‑Port
-    description: Nur bei der Ersteinrichtung. Öffentlicher UDP-Port. Am Router auf den Home-Assistant-Port weiterleiten (Standard 51820).
+    description: Wird nach jedem Neustart als Lauschport und im Clientprofil verwendet. Router auf den Home-Assistant-Netzwerkport weiterleiten (Standard 51820).
   allowed_ips:
     name: Erlaubte IPs (Client‑Routen)
     description: Nur bei der Ersteinrichtung. Kommagetrennte CIDRs, die an Clients gepusht werden. "0.0.0.0/0, ::/0" für Volltunnel, oder z. B. "192.168.1.0/24" für Split‑Tunnel.
